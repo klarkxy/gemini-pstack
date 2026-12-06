@@ -31,7 +31,7 @@ class ValidateSkillTests(unittest.TestCase):
 
     def test_expected_file_inventory(self) -> None:
         files = sorted(p.relative_to(SKILL_DIR).as_posix() for p in SKILL_DIR.rglob("*") if p.is_file())
-        self.assertEqual(len(files), 32)
+        self.assertEqual(len(files), 33)
         self.assertIn("SKILL.md", files)
         self.assertIn("references/principles.md", files)
         self.assertIn("references/NOTICE.md", files)
@@ -47,10 +47,11 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("references/workflows/init.md", files)
         self.assertIn("references/workflows/no-prose.md", files)
         self.assertIn("references/workflows/reflect.md", files)
+        self.assertIn("references/workflows/update.md", files)
         playbooks = [f for f in files if f.startswith("references/playbooks/")]
         workflows = [f for f in files if f.startswith("references/workflows/")]
         self.assertEqual(len(playbooks), 14)
-        self.assertEqual(len(workflows), 14)
+        self.assertEqual(len(workflows), 15)
         self.assertEqual(len(EXPECTED_PRINCIPLES), 24)
 
     def test_detects_em_dash_hr_unclosed_fence_bad_python_and_nul_byte(self) -> None:
@@ -295,6 +296,84 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertEqual(errs, [])
         self.assertEqual(fields["description"], 'Valid: description with "escaped" quotes # ok')
 
+
+    def test_update_baseline_footer_roundtrip_and_diff3_merge(self) -> None:
+        import hashlib
+        import subprocess
+
+        upd = (SKILL_DIR / "references" / "workflows" / "update.md").read_text(encoding="utf-8")
+        _, blocks, _ = analyze_fences(upd.splitlines())
+        py_blocks = [lines for _, lang, lines in blocks if lang == "python"]
+        self.assertEqual(len(py_blocks), 1)
+        ns: dict[str, object] = {}
+        exec("\n".join(py_blocks[0]), ns)
+        baseline_re = ns["BASELINE_RE"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_dir = Path(tmp) / "pstack"
+            shutil.copytree(SKILL_DIR, copy_dir)
+            notice = copy_dir / "references" / "NOTICE.md"
+            orig_bytes = notice.read_bytes()
+            orig_sha = hashlib.sha1(f"blob {len(orig_bytes)}\0".encode() + orig_bytes).hexdigest()
+
+            # Use adversarial owner/repo tokens ("workflows" / "playbooks") to prove zero path-regex collision
+            stamped_txt = (
+                orig_bytes.decode("utf-8").rstrip("\r\n")
+                + "\n\nInstalled baseline: owner `workflows` repo `playbooks` commit `cc772bf694d3af37f7789b1a47a3f659e6c81051`\n"
+            )
+            notice.write_text(stamped_txt, encoding="utf-8")
+            self.assertEqual(validate_skill_dir(copy_dir), [])
+
+            m = baseline_re.search(stamped_txt)
+            self.assertIsNotNone(m)
+            self.assertEqual(m.groups(), ("workflows", "playbooks", "cc772bf694d3af37f7789b1a47a3f659e6c81051"))
+            restored_bytes = baseline_re.sub("\n", stamped_txt).encode("utf-8")
+            restored_sha = hashlib.sha1(f"blob {len(restored_bytes)}\0".encode() + restored_bytes).hexdigest()
+            self.assertEqual(restored_sha, orig_sha)
+
+            if shutil.which("diff3"):
+                base_f = Path(tmp) / "base.md"
+                local_f = Path(tmp) / "local.md"
+                target_f = Path(tmp) / "target.md"
+                base_f.write_text("# Doc\n\nLine A\n\nLine B\n\nLine C\n", encoding="utf-8")
+                local_f.write_text("# Doc\n\nLine A (local custom)\n\nLine B\n\nLine C\n", encoding="utf-8")
+                target_f.write_text("# Doc\n\nLine A\n\nLine B\n\nLine C (upstream fix)\n", encoding="utf-8")
+                proc = subprocess.run(
+                    ["diff3", "-m", str(local_f), str(base_f), str(target_f)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0)
+                self.assertIn("Line A (local custom)", proc.stdout)
+                self.assertIn("Line C (upstream fix)", proc.stdout)
+
+    def test_command_surface_present_in_skill_md(self) -> None:
+        skill_txt = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        core_commands = (
+            "pstack help",
+            "pstack status",
+            "pstack update",
+            "pstack init",
+            "pstack doctor",
+            "pstack correct",
+            "pstack pause",
+            "pstack resume",
+            "pstack plan",
+            "pstack arch",
+            "pstack pr",
+            "pstack babysit",
+            "pstack queue",
+            "pstack review",
+            "pstack interrogate",
+            "pstack hillclimb",
+            "pstack reframe",
+        )
+        for cmd in core_commands:
+            self.assertIn(f"`{cmd}`", skill_txt, cmd)
+        if (SKILL_DIR / "references" / "playbooks" / "eval.md").exists():
+            for meta_cmd in ("pstack eval", "pstack no-prose", "pstack reflect"):
+                self.assertIn(f"`{meta_cmd}`", skill_txt, meta_cmd)
 
 if __name__ == "__main__":
     unittest.main()
