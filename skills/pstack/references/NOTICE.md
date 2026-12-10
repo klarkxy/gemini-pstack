@@ -15,6 +15,10 @@ Deviations from upstream Cursor `pstack` that are deliberate architectural choic
 - **Draft-safe PR defaults**: defaults cloud-authored PRs to `draft: true` and forbids silent auto-merge unless explicitly authorized in the current turn or by a repo rule (`references/playbooks/opening-a-pr.md`, `references/playbooks/babysit.md`).
 - **Stateless GitHub MCP + cloud sandbox**: replaces local `git worktree` fan-out and IDE transcript paths with GitHub MCP branches, `/tmp/pstack-verify/` L2 slices, and `artifacts/planner/task.md` (`references/gemini-tools.md`).
 
+## Community Credits
+
+- Thanks to [`@ABINANTHAN_CG`](https://x.com/ABINANTHAN_CG) for reporting the Gemini App VM terminal runtime deletion hazard during storage cleanup (`references/gemini-tools.md` Section 4).
+
 ## MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

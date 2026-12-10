@@ -133,3 +133,7 @@ python3 -m unittest discover -s tests -v
 ## 开源协议
 
 MIT 许可证。衍生自 [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)（`v0.15.51`，基线提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`）。详见 [`LICENSE`](LICENSE) 与 [`skills/pstack/references/NOTICE.md`](skills/pstack/references/NOTICE.md)。
+
+## 致谢
+
+- 感谢 [`@ABINANTHAN_CG`](https://x.com/ABINANTHAN_CG) 反馈 Gemini App 沙箱清理存储时误删终端运行时导致任务失联的实战踩坑，现已将该防误删红线固化至 `skills/pstack/references/gemini-tools.md`。
