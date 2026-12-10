@@ -449,6 +449,31 @@ class ValidateSkillTests(unittest.TestCase):
             txt = (SKILL_DIR / rel_path).read_text(encoding="utf-8")
             self.assertIn("@GitHub MCP Server @pstack", txt, rel_path)
 
+    def test_file_size_budget_split_on_touch_and_push_gate_documented(self) -> None:
+        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        for token in (
+            "split-on-touch",
+            "1,500",
+            "1,800",
+            "2,800",
+            "3,000",
+            "46,080",
+            'get_commit(detail="stats")',
+        ):
+            self.assertIn(token, gt, token)
+
+        touch_sites = (
+            "references/workflows/architect.md",
+            "references/workflows/init.md",
+            "references/playbooks/feature.md",
+            "references/playbooks/bug-fix.md",
+            "references/playbooks/opening-a-pr.md",
+        )
+        for rel_path in touch_sites:
+            txt = (SKILL_DIR / rel_path).read_text(encoding="utf-8")
+            self.assertIn("1,500", txt, rel_path)
+            self.assertIn("references/gemini-tools.md", txt, rel_path)
+
 
 if __name__ == "__main__":
     unittest.main()

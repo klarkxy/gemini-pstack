@@ -5,7 +5,7 @@ Sketch types, signatures, and module boundaries before writing implementation co
 ## Steps
 
 1. **Trace every touched boundary.** Read the current callers, data flow, error contracts, and ownership invariants first (`Foundational Thinking`, `Boundary Discipline`, `Model the Domain` in `references/principles.md`).
-2. **Sketch 2 to 3 distinct candidate shapes.** Do not pad with strawmen. Define concrete types, function signatures, state ownership, and module boundaries for each candidate.
+2. **Sketch 2 to 3 distinct candidate shapes within the file-size budget.** Do not pad with strawmen. Define concrete types, function signatures, state ownership, and module boundaries for each candidate, sizing modules around a `400` to `800`-line soft target with a hard ceiling of `1,500` lines (`60 KB`) per non-generated source file (`references/gemini-tools.md` Section 2: do not fragment a cohesive `< 1,500`-line state machine just to chase `800` lines, and plan a domain-aligned split whenever touching an existing `> 1,500`-line monolith).
 3. **Score against a task-specific rubric (3 to 5 criteria).** Evaluate each candidate on:
    - Single owner per piece of mutable state
    - Illegal states made unrepresentable at the type/structure level
