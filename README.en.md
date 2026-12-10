@@ -133,3 +133,7 @@ python3 -m unittest discover -s tests -v
 ## License
 
 MIT. Derived from [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack) (`v0.15.51`, commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`). See [`LICENSE`](LICENSE) and [`skills/pstack/references/NOTICE.md`](skills/pstack/references/NOTICE.md).
+
+## Acknowledgments
+
+- Thanks to [`@ABINANTHAN_CG`](https://x.com/ABINANTHAN_CG) for reporting the Gemini App VM terminal runtime deletion hazard during storage cleanup, now codified as an explicit red line in `skills/pstack/references/gemini-tools.md`.

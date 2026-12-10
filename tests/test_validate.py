@@ -474,6 +474,18 @@ class ValidateSkillTests(unittest.TestCase):
             self.assertIn("1,500", txt, rel_path)
             self.assertIn("references/gemini-tools.md", txt, rel_path)
 
+    def test_sandbox_cleanup_red_line_protects_terminal_runtime(self) -> None:
+        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        for token in ("rm -rf /tmp/*", "/tmp/shell.sock", "/tmp/tmux-*", "/tmp/sandbox_bridge"):
+            self.assertIn(token, gt, token)
+
+        for credit_path in (
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "README.en.md",
+            SKILL_DIR / "references" / "NOTICE.md",
+        ):
+            self.assertIn("https://x.com/ABINANTHAN_CG", credit_path.read_text(encoding="utf-8"), credit_path.name)
+
 
 if __name__ == "__main__":
     unittest.main()
