@@ -14,10 +14,10 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
    - Trunk/PR target branch (`main`, `dev`, etc.) and merge method (`squash`, `merge`, `rebase`)
    - Exact `typecheck`, `lint`, `test`, and `build` commands plus highest feasible verification tier (`L1`-`L4` in `SKILL.md`)
    - Generated bundles, lockfiles, or snapshots that PRs must not hand-edit or load via `full_patch`
-   - Module boundary, schema, or styling invariants enforced by tests/scripts
+   - Module boundary, schema, styling, or file-size invariants enforced by tests/scripts (noting any existing `> 1,500`-line source monoliths queued for split-on-touch per `references/gemini-tools.md` Section 2)
    - Active CI gates and automated review bots
 2. **Idempotent project memory card (`Make Operations Idempotent`)**: check `memory_view` / `memory_search` for an existing `topics/<repo_slug>` entry first so prior verified context is preserved rather than blindly overwritten. Save or update `topics/<repo_slug>` via `memory_save` with those five dense, benign technical facts (never store secrets, tokens, or personal data).
-3. **`AGENTS.md` alignment**: if root `AGENTS.md` is missing or contradicts live CI/scripts, draft a concise, imperative, English-only `AGENTS.md` (applying `references/workflows/writing.md`: exact commands, boundary invariants, and generated-file red lines; zero narrative filler, em-dashes, or horizontal rules). Never push directly to trunk; present the draft or open a minimal PR via `references/playbooks/opening-a-pr.md`.
+3. **`AGENTS.md` & file-size ratchet alignment**: if root `AGENTS.md` is missing or contradicts live CI/scripts, draft a concise, imperative, English-only `AGENTS.md` (applying `references/workflows/writing.md`: exact commands, boundary invariants, generated-file red lines, and the `400` to `800`-line soft target / `1,500`-line `60 KB` non-generated source hard ceiling with split-on-touch for legacy monoliths per `references/gemini-tools.md` Section 2; zero narrative filler, em-dashes, or horizontal rules), and recommend a CI line-count ratchet check (`<= 1,500` lines for new source files, `<= 1,800` for tests, ratchet-down watermarks for legacy exceptions) so all agents enforce the ceiling structurally. Never push directly to trunk; present the draft or open a minimal PR via `references/playbooks/opening-a-pr.md`.
 
 ## Mode B: Greenfield Bootstrap (`0 -> 1` Repository)
 
@@ -27,7 +27,7 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
 2. **Scaffold first (`Foundational Thinking` + `Build the Lever`)**: before writing feature code or creating the remote repository, stage the foundational harness in `/tmp/pstack-verify/`:
    - `.gitignore`, minimal project manifest, and requested `LICENSE` (only when specified)
    - Unit test entrypoint with at least one behavior-checking smoke test (plus a negative check confirming broken input fails loudly per `Test Behavior, Not Implementation`)
-   - Deterministic structural validator or lint script (`tools/` or `scripts/`)
+   - Deterministic structural validator or lint script (`tools/` or `scripts/`), including a source file-size check (`<= 1,500` lines for non-generated source files, `<= 1,800` for tests)
    - Concise English `AGENTS.md` and `README.md` whose commands and file counts match the staged tree
 3. **Prove at L2, then create and push (`Prove It Works`)**: execute both the validator and unit test suite in `/tmp/pstack-verify/` via `execute_bash` and confirm exit code `0` before mutating GitHub. Once green, invoke the expanded GitHub MCP `create_repository` operation and push the verified scaffold via the expanded `push_files` operation. (The expanded `push_files` operation returns `403` on `.github/workflows/*` when the OAuth token lacks `workflow` scope; if blocked, push the remaining scaffold cleanly and hand off the verified workflow YAML for local commit rather than retrying failed pushes.) Finally, persist `topics/<repo_slug>` per Mode A Step 2.
 
