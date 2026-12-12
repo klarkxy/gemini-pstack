@@ -52,7 +52,7 @@ Full tool signatures, fallbacks, and runtime quirks live in `references/gemini-t
 | Local repo + terminal | GitHub MCP + Sandbox VM (`execute_bash`) | Expand and invoke every deferred GitHub MCP operation by its exact full `[GitHub MCP Server]` name from `<available_deferred_tools>` (`references/gemini-tools.md`); run repros, prototypes, and checks in `/tmp/pstack-verify/`. |
 | `AskQuestion` | `ask_question` | Main session only; never call inside subagents or while background subagents are active. Fall back to a concise plain-text option list when `ask_question` is unavailable. |
 | `AGENTS.md` invariants | `memory_view` / `memory_save` | Persist durable repo invariants only; never store model-slug routing sheets. |
-| `/loop` / watchers | `execute_bash` loop (in-turn) or `schedules:create_email_based` / `schedules:*` | Begin line 1 of every GitHub-bound `schedules:create_*` and `schedules:update_*` `query` verbatim with `@GitHub MCP Server @pstack` (never omit or strip it on updates, or awakened turns lose GitHub MCP); scope PR email watchers strictly to PRs submitted by the current session (unless user specifies others), extend in user turns via `schedules:update_email_based`, and call `schedules:mark_completed` only once all tracked PRs merge or close. |
+| `/loop` / watchers | `execute_bash` loop (in-turn) or `schedules:create_email_based` + `schedules:create_time_based` | Poll fast CI (`<= 5` min) in-turn before yielding; begin line 1 of every GitHub-bound `schedules:create_*` and `schedules:update_*` `query` verbatim with `@GitHub MCP Server @pstack` (never omit or strip it on updates); never pass a semantic `condition` pre-filter on GitHub email schedules (avoids `CONDITION_NOT_MET` drops), pair `schedules:create_time_based` whenever awaiting green CI, same-account review bots, or unattended merge/relay, anchor `schedules:create_one_off` strictly to `<ADDITIONAL_METADATA>` wall-clock time (never container `date`), and call `schedules:mark_completed` only once all tracked PRs merge or close. |
 
 ## Subagent Delegation & Inline Contract
 
@@ -142,8 +142,8 @@ Match the request to the first applicable entry below (copying steps into `artif
 - **Multi-PR roadmap and dependency checklist, plan only (`pstack plan`)**: `references/playbooks/multi-phase-plan.md`
 - **Throwaway sandbox experiment to settle an open fork**: `references/playbooks/prototype.md`
 - **One-off latency, throughput, or resource regression fix**: `references/playbooks/perf-issue.md`
-- **Diff cleanup, structured PR creation, and per-session PR email watcher setup (`pstack pr`)**: `references/playbooks/opening-a-pr.md`
-- **PR status check, review-thread triage, and session-scoped email watcher wakeup (`pstack babysit`)**: `references/playbooks/babysit.md`
+- **Diff cleanup, structured PR creation, fast-CI in-turn gate, and per-session dual-track watcher setup (`pstack pr`)**: `references/playbooks/opening-a-pr.md`
+- **PR status check, review-thread triage, and session-scoped dual-track watcher wakeup (`pstack babysit`)**: `references/playbooks/babysit.md`
 - **Creating or updating any other Gemini App skill**: load the built-in skill-creator or skill-updater guide and apply `references/workflows/writing.md`
 
 Specialized workflows under `references/workflows/`:

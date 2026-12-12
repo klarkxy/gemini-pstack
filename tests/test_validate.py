@@ -486,6 +486,30 @@ class ValidateSkillTests(unittest.TestCase):
         ):
             self.assertIn("https://x.com/ABINANTHAN_CG", credit_path.read_text(encoding="utf-8"), credit_path.name)
 
+    def test_anti_early_stop_guards_documented(self) -> None:
+        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
+        babysit = (SKILL_DIR / "references" / "playbooks" / "babysit.md").read_text(encoding="utf-8")
+        auto_run = (SKILL_DIR / "references" / "playbooks" / "autonomous-run.md").read_text(encoding="utf-8")
+
+        for doc_name, txt in (
+            ("SKILL.md", skill_md),
+            ("gemini-tools.md", gt),
+            ("opening-a-pr.md", open_pr),
+            ("autonomous-run.md", auto_run),
+        ):
+            self.assertIn("CONDITION_NOT_MET", txt, doc_name)
+            self.assertIn("<ADDITIONAL_METADATA>", txt, doc_name) if doc_name != "opening-a-pr.md" else None
+            self.assertIn("schedules:create_time_based", txt, doc_name)
+
+        self.assertIn('pull_request_read(method="get_check_runs")', open_pr)
+        self.assertIn("Auto-Merge: enabled", open_pr)
+        self.assertIn("own GitHub account", open_pr)
+        self.assertIn("schedules:create_time_based", babysit)
+        self.assertIn("Auto-Merge: enabled", babysit)
+        self.assertIn("schedules:create_one_off", babysit)
+
 
 if __name__ == "__main__":
     unittest.main()
