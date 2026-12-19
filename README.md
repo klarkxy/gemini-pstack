@@ -6,7 +6,7 @@
 
 ## 一键安装（复制一句话发给你的 Gemini App）
 
-在 **Gemini App** 中新建一个对话，直接复制并发送下面这句话。Gemini App 会自动读取 [`INSTALL.md`](INSTALL.md)，完成 36 文件版 `pstack` 技能的解包校验与保存，执行 4 项环境自检，并在缺少可选集成时一步步教你如何补齐：
+在 **Gemini App** 中新建一个对话，直接复制并发送下面这句话。Gemini App 会自动读取 [`INSTALL.md`](INSTALL.md)，完成 39 文件版 `pstack` 技能的解包校验与保存，执行 4 项环境自检，并在缺少可选集成时一步步教你如何补齐：
 
 ```text
 请读取 https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md 并按步骤帮我安装或更新 pstack 技能，完成后运行环境自检，如果有未配置或缺失的项请一步步教我怎么补齐。
@@ -71,8 +71,10 @@
 
 </details>
 
+升级后在原巡检对话运行 `@GitHub MCP Server @pstack review-loop status`（只读），核对范围和定时器。需要立即处理时用 `review-loop run`，它会迁移旧看板并可能发布真实评审。请勿为同一范围再开巡检。写入结果不确定时先核对 GitHub 回执，修复权限后可用 `review-loop run retry owner/repo#123` 单独恢复。
+
 <details>
-<summary><strong>展开查看 Gemini App 适配架构、36 文件目录结构与本地校验</strong></summary>
+<summary><strong>展开查看 Gemini App 适配架构、39 文件目录结构与本地校验</strong></summary>
 
 ### 为什么专门适配 Gemini App
 
@@ -82,8 +84,8 @@
 
 - **零目录膨胀**：仅暴露 1 个顶层 `SKILL.md` 路由入口，其余 `references/` 按需通过 `get_skill_resources` 批量加载。
 - **单文件原则库**：将全部 24 条工程原则与 TypeScript 类型纪律表收敛至单个 `references/principles.md`，取代原先零散的 24 个微型文件。
-- **一次性纯净子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，严格执行 `1 任务 = 1 全新子代理`（用完即弃不复用、不设人为数量上限），并在无子代理环境下自动回退至单会话分阶段执行。
-- **统一 PR/Issue 常驻审查发动机与双向唤醒闭环**：内置 `pstack review-loop`（含交互式范围与 `active_window_days` 活跃窗初始引导、`watermarks.json` 头缓存强制算术对账、`updated_at DESC` 热序探测叠加 `-reviewed-by:`/`-commenter:` 冷启动快筛解耦、启动边界内 `send_message` 点名插队 + `updated_at ASC` 时间顺序 FIFO 防饿死调度与外部推送静默防抖），由一次性只读子代理自检自身运行时真实模型署名并完成保密自检后在收敛轮即刻暂存 `pending-publish.json` 出表、主会话零 diff 零重复读取轻量代发至 GitHub（吞吐翻倍且杜绝主会话上下文膨胀压缩），并通过双向空闲安全的 `send_message` 打通跨会话秒级握手，以紧凑 Markdown 表格汇总每轮结果。
+- **一次性纯净子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，严格执行 `1 任务 = 1 全新子代理`（用完即弃不复用、不设人为数量上限），一般任务在缺少子代理时转为单会话执行，常驻审查则保留队列并报告阻塞。
+- **常驻审查 v2** 采用热序探测，每轮探测和派发都优先给等待最久的任务留一个位置。按 PR 完整提交 SHA 和 GitHub 回执去重，逐项保存待发布结果，定时巡检可以先处理已完成的任务。定时唤醒可能延迟，下一次执行会接着处理积压项。
 - **零悬空引用**：完整打通 15 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及全部常用 `/命令` 斜杠入口。
 - **4 级云端验证阶梯（`Prove It Works`）**：按优先级依次采用（L1）本地执行桥接、（L2）云端沙盒最小复现切片、（L3）远端分支 + GitHub Actions CI 检查、（L4）显式 `UNPROVEN AT RUNTIME` 静态披露。
 - **默认安全草稿 PR 与无损升级**：云端自动创建的 PR 默认设为 `draft: true`（除非用户明确要求直接发起正式评审），并在 `references/NOTICE.md` 末尾记录 `Installed baseline:` 页脚，支持 `pstack update` 三路合并上游提交而不覆盖本地定制。
@@ -103,6 +105,7 @@ skills/pstack/
     ├── NOTICE.md                         # MIT 声明、平台策略分叉说明与上游基线提交记录
     ├── gemini-tools.md                   # Gemini App 工具契约、降级策略与运行时特性映射
     ├── principles.md                     # 24 条工程原则全文 + TypeScript 类型纪律表
+    ├── review-loop/                      # 按需加载 setup.md、worker.md、publish.md
     ├── playbooks/
     │   ├── autonomous-run.md             # 无人值守多 PR 队列接力（含审查闭环双熔断器）
     │   ├── babysit.md                    # 无状态 GitHub MCP PR 状态核查与评审线程怀疑主义分诊
@@ -117,7 +120,7 @@ skills/pstack/
     │   ├── perf-issue.md                 # 基准采集、7 条性能口诀与实测收益验证
     │   ├── prototype.md                  # 用沙盒一次性原型实验拍板技术分叉
     │   ├── refactoring.md                # 锁定可观测行为契约、先减后加与等价性证明
-    │   ├── review-loop.md                # 统一 PR/Issue 常驻审查引擎（时间序 FIFO + 只读子代理深审 + 主会话代发）
+    │   ├── review-loop.md                # 常驻审查队列、恢复与调度
     │   └── session-pickup.md             # 从持久化轨迹跨会话恢复工作且跳过已验证步骤
     └── workflows/
         ├── architect.md                  # 数据结构、模块边界、评分准则与方案嫁接
@@ -140,6 +143,7 @@ skills/pstack/
 tools/
 └── validate.py                           # 零依赖目录结构、Frontmatter、引用可达性与文风校验器
 tests/
+├── test_review_loop.py                   # 审查状态转换与调度模拟
 └── test_validate.py                      # 校验器、根目录双语文档卫生与打包技能的单元测试套件
 ```
 

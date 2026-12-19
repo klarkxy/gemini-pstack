@@ -24,6 +24,14 @@ from tools.validate import (
 SKILL_DIR = REPO_ROOT / "skills" / "pstack"
 
 
+def review_protocol() -> str:
+    """Collect the router and its on-demand parts for cross-file contract checks."""
+    root = SKILL_DIR / "references"
+    paths = [root / "playbooks/review-loop.md"]
+    paths.extend(root / "review-loop" / f"{part}.md" for part in ("setup", "worker", "publish"))
+    return "\n".join(path.read_text(encoding="utf-8") for path in paths)
+
+
 class ValidateSkillTests(unittest.TestCase):
     def test_packaged_pstack_skill_passes_zero_errors(self) -> None:
         errors = validate_skill_dir(SKILL_DIR)
@@ -31,7 +39,7 @@ class ValidateSkillTests(unittest.TestCase):
 
     def test_expected_file_inventory(self) -> None:
         files = sorted(p.relative_to(SKILL_DIR).as_posix() for p in SKILL_DIR.rglob("*") if p.is_file())
-        self.assertEqual(len(files), 36)
+        self.assertEqual(len(files), 39)
         self.assertIn("SKILL.md", files)
         self.assertIn("references/principles.md", files)
         self.assertIn("references/NOTICE.md", files)
@@ -446,6 +454,7 @@ class ValidateSkillTests(unittest.TestCase):
             "references/playbooks/opening-a-pr.md",
             "references/playbooks/autonomous-run.md",
             "references/playbooks/review-loop.md",
+            "references/review-loop/setup.md",
             "references/playbooks/hillclimb.md",
             "references/workflows/show-me-your-work.md",
         )
@@ -526,7 +535,7 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("schedules:create_one_off", babysit)
 
     def test_review_loop_clean_room_subagents_and_relay_contract(self) -> None:
-        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        review_loop = review_protocol()
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
         skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
@@ -606,7 +615,9 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("## Session Cleanup Gates", review_loop)
         self.assertIn("woken_conversation_ids", review_loop)
         self.assertIn("backfill their exact live `title`s", review_loop.lower())
-        self.assertIn("Completed wave convergence (`0` active subagents)", review_loop)
+        self.assertIn("Scheduled and explicit runs", review_loop)
+        self.assertIn("even while another worker remains active", review_loop)
+        self.assertNotIn("requires `0` active subagents", review_loop.lower())
         self.assertIn("do not increment `review_rounds` for `nit`-only polish", babysit)
         smyw = (SKILL_DIR / "references/workflows/show-me-your-work.md").read_text(encoding="utf-8")
         self.assertIn("perpetual `pstack review-loop` patrol clocks", smyw)
@@ -632,7 +643,7 @@ class ValidateSkillTests(unittest.TestCase):
             self.assertIn('statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100', txt, rel_path)
 
     def test_review_loop_zero_bash_unattended_and_wave_quota_contract(self) -> None:
-        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        review_loop = review_protocol()
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
         smyw = (SKILL_DIR / "references" / "workflows" / "show-me-your-work.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
@@ -662,7 +673,7 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("forbidding `execute_bash` inside unattended `references/playbooks/review-loop.md` subagents", skill_md)
 
     def test_external_review_confidentiality_and_ci_honesty_contract(self) -> None:
-        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        review_loop = review_protocol()
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
 
         for token in (
@@ -687,7 +698,7 @@ class ValidateSkillTests(unittest.TestCase):
     def test_review_loop_subagent_model_attribution_chronological_fifo_and_readonly_publish_contract(self) -> None:
         skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
-        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        review_loop = review_protocol()
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
         open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
 
@@ -740,7 +751,7 @@ class ValidateSkillTests(unittest.TestCase):
 
 
     def test_review_loop_markdown_table_chat_delivery_contract(self) -> None:
-        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        review_loop = review_protocol()
         readme_zh = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         readme_en = (REPO_ROOT / "README.en.md").read_text(encoding="utf-8")
 
@@ -817,7 +828,7 @@ class ValidateSkillTests(unittest.TestCase):
 
 
     def test_review_loop_hot_first_probing_boot_split_fifo_and_pending_publish_harvest(self) -> None:
-        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        review_loop = review_protocol()
         skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
         pickup = (SKILL_DIR / "references" / "playbooks" / "session-pickup.md").read_text(encoding="utf-8")
@@ -825,7 +836,12 @@ class ValidateSkillTests(unittest.TestCase):
         readme_en = (REPO_ROOT / "README.en.md").read_text(encoding="utf-8")
 
         # Keep review-loop.md within a single 45 KiB view_file slice so patrol turns never truncate tail rules
-        self.assertLessEqual(len(review_loop.encode("utf-8")), 46080)
+        router = SKILL_DIR / "references/playbooks/review-loop.md"
+        self.assertLessEqual(router.stat().st_size, 46080)
+        for part in ("setup", "worker", "publish"):
+            relative = f"references/review-loop/{part}.md"
+            self.assertIn(relative, router.read_text(encoding="utf-8"))
+            self.assertLessEqual((SKILL_DIR / relative).stat().st_size, 46080)
 
         for required in (
             "loop_boot_at",
@@ -836,7 +852,7 @@ class ValidateSkillTests(unittest.TestCase):
             "updated_at DESC",
             "live_rank = 0",
             "live_rank = 1",
-            "matched_pending_cache_count + unverified_probe_count",
+            "Persist every unverified target",
             "artifacts/planner/pending-publish.json",
             "pending-publish",
             "待发布",

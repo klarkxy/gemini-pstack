@@ -6,7 +6,7 @@ Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plu
 
 ## Quick Install (Copy & Paste One Line to Gemini App)
 
-Open a new chat in **Gemini App** and send the one-liner below. Gemini App will read [`INSTALL.md`](INSTALL.md), package and save the 36-file `pstack` skill, run a 4-point environment self-check, and walk you through setting up any missing optional integration:
+Open a new chat in **Gemini App** and send the one-liner below. Gemini App will read [`INSTALL.md`](INSTALL.md), package and save the 39-file `pstack` skill, run a 4-point environment self-check, and walk you through setting up any missing optional integration:
 
 ```text
 Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and follow it to install or update the pstack skill for me, run the environment self-check, and walk me through setting up anything missing.
@@ -71,8 +71,10 @@ Intent routing handles day-to-day development automatically; expand the panels b
 
 </details>
 
+After updating, use `@GitHub MCP Server @pstack review-loop status` in the existing patrol thread to inspect scopes and clocks read-only. `review-loop run` migrates the board and can publish real reviews. Keep one patrol per scope. Check GitHub receipts after uncertain writes. After fixing permissions use `review-loop run retry owner/repo#123` to resume a blocked item.
+
 <details>
-<summary><strong>Expand Gemini App adaptation architecture, 36-file layout & local validation</strong></summary>
+<summary><strong>Expand Gemini App adaptation architecture, 39-file layout & local validation</strong></summary>
 
 ### Why a Dedicated Adaptation
 
@@ -82,8 +84,8 @@ Upstream `pstack` ships 60 separate skill directories tailored to a local IDE ch
 
 - **Zero catalog bloat**: 1 top-level `SKILL.md` router plus on-demand `references/` loaded via `get_skill_resources`.
 - **Single-read principles**: All 24 engineering principles (plus the TypeScript type-discipline table) live in one `references/principles.md` file instead of 24 fragmented micro-files.
-- **Disposable clean-room subagents**: Parent and child sandboxes do not share a filesystem, so `SKILL.md` inlines a 5-rule worker contract pasted directly into `invoke_subagent` prompts, enforces `1 task = 1 fresh subagent` (use-once-and-discard with zero cross-stage reuse and no artificial count cap), and falls back cleanly when `invoke_subagent` is unavailable.
-- **Unified PR & Issue review engine & bidirectional relay**: `pstack review-loop` pairs guided onboarding (`targets`, decoupled `pr_scopes` and `issue_scopes`, `active_window_days`), a `watermarks.json` header cache with per-scope arithmetic reconciliation, external quiet-window stability gating, and decoupled hot-first watermark probing (`updated_at DESC` + additive `-reviewed-by:`/`-commenter:` fast path) feeding boot-anchored chronological `(knock_rank ASC, updated_at ASC)` FIFO scheduling (`send_message` wake-knock fast lane) with read-only clean-room subagents that self-resolve their own exposed runtime model name, harvest Review Packets at convergence into `pending-publish.json` with immediate Markdown table reporting, and flush via main-session zero-diff GitHub publishing, linked to worker sessions via bidirectional idle-safe `send_message` pulses and compact Markdown table chat summaries.
+- **Disposable clean-room subagents**: Parent and child sandboxes do not share a filesystem, so `SKILL.md` inlines a 5-rule worker contract pasted directly into `invoke_subagent` prompts, enforces `1 task = 1 fresh subagent` (use-once-and-discard with zero cross-stage reuse and no artificial count cap), and falls back to inline work for ordinary tasks. Unattended patrols retain their queues and report a missing worker tool.
+- **Review loop v2** combines hot-first watermark probing with one reserved oldest slot at both probe and dispatch. It reconciles full head SHAs and GitHub receipts per item. Scheduled runs can deliver completed work independently. Missed wakeups delay progress until the next run.
 - **Complete command & slash parity**: All 15 playbooks and 17 workflows resolve cleanly, supporting `/poteto-mode` alongside all direct `/<command>` slash entry points.
 - **4-tier cloud verification (`Prove It Works`)**: Prioritizes (L1) connected local bridge execution, (L2) cloud sandbox minimal repro slices, (L3) remote branch + GitHub Actions CI checks, and (L4) explicit `UNPROVEN AT RUNTIME` disclosure.
 - **Safe PR defaults & lossless updates**: Defaults automated cloud PRs to `draft: true` unless explicitly requested otherwise, and stamps an `Installed baseline:` footer in `references/NOTICE.md` so `pstack update` can three-way merge upstream commits without wiping local customizations.
@@ -103,6 +105,7 @@ skills/pstack/
     ├── NOTICE.md                         # MIT notices, policy forks, and upstream commit baseline
     ├── gemini-tools.md                   # Gemini App harness tool contracts, fallbacks, and quirks
     ├── principles.md                     # All 24 principles + TypeScript type-discipline rules
+    ├── review-loop/                      # On-demand setup.md, worker.md, publish.md
     ├── playbooks/
     │   ├── autonomous-run.md             # Unattended multi-PR queue relay (with review circuit breakers)
     │   ├── babysit.md                    # Stateless GitHub MCP PR status + review-thread triage
@@ -117,7 +120,7 @@ skills/pstack/
     │   ├── perf-issue.md                 # Baseline trace, 7 performance mantras, verified delta
     │   ├── prototype.md                  # Throwaway sandbox experiments to settle design forks
     │   ├── refactoring.md                # Pinned behavior contract, subtraction first, equivalence proof
-    │   ├── review-loop.md                # Unified PR & Issue review engine + guided onboarding + bidirectional relay
+    │   ├── review-loop.md                # Durable patrol queue, recovery and scheduling
     │   └── session-pickup.md             # Resume mid-task work from durable trails without redoing steps
     └── workflows/
         ├── architect.md                  # Data shapes, boundaries, rubric scoring, and grafting
@@ -140,6 +143,7 @@ skills/pstack/
 tools/
 └── validate.py                           # Structural, frontmatter, link, and style validator
 tests/
+├── test_review_loop.py                   # Patrol transitions and scheduling simulations
 └── test_validate.py                      # Unit tests for the validator, bilingual docs, and packaged skill
 ```
 
