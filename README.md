@@ -41,7 +41,7 @@
 | **接入与初始化** | `@pstack init [<owner>/<repo>]` | 新仓库首次接入（对齐 `AGENTS.md` 与记忆卡）或 `0 -> 1` 脚手架初始化 |
 | **升级与自检** | `@pstack update` / `@pstack doctor` | 通过 `diff3 -m` 无损同步最新 `pstack`（可加 `check` 只检查），或自检 GitHub MCP 与 Gmail 连通性 |
 | **常驻自动审查** | `@pstack review-loop` | 引导配置（PR/Issue/仓库/作者范围）并启动、查看或停止统一常驻审查引擎（双向唤醒 + 紧凑表格汇报） |
-| **批量推队列** | `@pstack queue` | 无人值守连续推进多 PR / Issue 队列直至审查修复与合入闭环 |
+| **批量推队列** | `@pstack queue` | 对明确分配且互不依赖的工作，默认同时推进最多 3 项。等待 CI 或审查时继续其他任务，转正式和合入分别需要授权。 |
 | **单次深度挑刺** | `@pstack review` | 对指定 PR、Issue、分支或设计方案做一次维护者方向评估与 3 视角对抗式挑刺 |
 | **把代码讲透** | `@pstack teach <模块/改动>` | 融合运行机制、演进历史与分步递进图表，用平实语言把复杂子系统或改动彻底讲透 |
 | **对话救场快键** | `pstack bro` / `pstack man` / `pstack help [<场景>]` | `bro` 零工具调用说人话重讲；`man` 在上一条跑偏或过度设计时一句话认栽止损；`help` 按场景生成现成 Prompt |

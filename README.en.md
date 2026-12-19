@@ -41,7 +41,7 @@ Only persistent setup commands and instant conversational shortcuts need explici
 | **Repo Onboarding** | `@pstack init [<owner>/<repo>]` | Onboard a repo (`AGENTS.md` + memory card) or bootstrap a `0 -> 1` scaffold |
 | **Upgrade & Health** | `@pstack update` / `@pstack doctor` | Sync `pstack` losslessly via `diff3 -m` (append `check` for dry-run), or verify GitHub MCP and Gmail seams |
 | **Perpetual Review** | `@pstack review-loop` | Configure (guided PR/Issue/repo/author onboarding), run, inspect, or stop a unified PR & Issue review engine (bidirectional wakeups + compact Markdown table reports) |
-| **Unattended Queue** | `@pstack queue` | Drive an unattended multi-PR or Issue backlog through review fixes and merge closure |
+| **Unattended Queue** | `@pstack queue` | Keep up to 3 independent assigned items active by default. Service other work while CI or review runs. Ready and merge permissions are separate. |
 | **Single Deep Review** | `@pstack review` | Run a one-shot maintainer direction check + 3-lens adversarial review on a PR, Issue, branch, or design |
 | **Plain Walkthrough** | `@pstack teach <target>` | Combine runtime flow, commit history, and progressive build-up diagrams into a plain-language walkthrough |
 | **Chat Rescue Keys** | `pstack bro` / `pstack man` / `pstack help [<scenario>]` | `bro` restates technical jargon in plain human words; `man` owns an overcomplicated detour in one sentence and pivots cleanly; `help` drafts a ready-to-send prompt |
