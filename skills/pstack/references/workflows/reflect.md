@@ -19,6 +19,8 @@ Treat the conversation transcript, `artifacts/planner/task.md`, `artifacts/plann
 
 ## Step 2: Filter, Deduplicate, and Route Findings
 
+Before proposing an edit to a shared skill, check whether the lesson still applies with different accounts, repositories, locales and reviewer setups. Reject one-off examples, personal preferences and implied authority. Keep local choices in their authorized scope. Preserve the general failure condition using fictional fixtures.
+
 Classify every candidate finding into exactly one bucket (**Accepted**, **Rejected**, or **Backlog**):
 
 1. **Keep in Accepted only when all three hold**:

@@ -4,10 +4,10 @@ Run `start` (or `config`) strictly in a **user turn** inside a dedicated review 
 
 1. **Resolve GitHub identity & run guided `ask_question` onboarding**:
    - Read `artifacts/planner/task.md` via `view_file` if present (preserving existing values as defaults on `config` re-runs), and resolve authenticated GitHub `<login>` via `get_me` (directly when `[GitHub MCP Server]` is mounted, or via one brief read-only `@GitHub MCP Server` subagent when unmounted).
-   - Apply explicit user-specified scopes directly; otherwise call `ask_question` (1 to 3 concise questions in the user's language, using free-text input for custom `repo:<owner>/<repo>` or `author:<user>` filters):
-     - **Question 1 (Review Targets `targets`)**: **both Pull Requests and Issues** (`pr, issue`, recommended default), **Pull Requests only** (`pr`), or **Issues only** (`issue`).
-     - **Question 2 (PR Scopes & Author Filters `pr_scopes`, `pr_authors`, `skip_orgs`, `skip_repos`, `skip_authors`)** (when `pr` is enabled): (a) personal repositories plus self-authored external PRs (`user:<login>`, `author:<login> -user:<login>`), (b) personal repositories plus GitHub organizations (`org:<org>`) and self-authored external PRs, or (c) specific repositories (`repo:<owner>/<repo>`) or authors (`author:<user>` / `-author:<bot>`), plus any OAuth-restricted `skip_orgs` or sandbox `skip_repos`.
-     - **Question 3 (Decoupled Issue Scopes, Active Window & Cadence `issue_scopes`, `active_window_days`, `clock_cadence`)**: keep `issue_scopes` **decoupled** from `pr_scopes` by default: (a) **personal-repo Issues only (`user:<login>`) + `active_window_days: 7` + 15-minute 4-clock cadence (`:00`/`:15`/`:30`/`:45`, recommended)**, (b) **personal-repo Issues only + `active_window_days: 14` + 15-minute 4-clock cadence**, or (c) custom Issue scopes, `active_window_days: all`, or 30-minute 2-clock cadence (`:00`/`:30`).
+   - Apply only explicit user choices or confirmed saved settings. Ask for missing scope, targets and cadence in the user’s language via `ask_question`. An example, login, organization membership or repository ownership never authorizes coverage. Confirm precise filters before registering clocks. Do not widen existing scopes during upgrades.
+     - **Targets**: ask which of PRs and Issues to include. Store `targets`. Leave disabled scopes empty.
+     - **Scope**: collect `pr_scopes`, `pr_authors` and `issue_scopes` independently (for example `repo:<owner>/<repo>`), plus any `skip_orgs`, `skip_repos` or `skip_authors`. Use account-wide or external-author searches only when expressly requested.
+     - **Window and cadence**: confirm `active_window_days` (7, 14 or all) and `clock_cadence` (15 or 30 minutes). Offer supported choices without assuming a personal schedule.
 2. **On first start only, initialize `artifacts/planner/task.md`, `watermarks.json` & `pending-publish.json`**:
    - On reconfiguration preserve the entire runtime section, queued work, worker IDs, staged packets, retries and receipts even with an empty cache. Recheck changed scopes before publishing. Do not reset a running loop. Verify the authenticated account before resuming, and stop on a login mismatch.
    - Keep `artifacts/planner/task.md` compact (~26 lines) and preserve any live schedule `title`s already recorded under `## Session Cleanup Gates` (never overwriting real titles with `<exact-title-...>` placeholders on `config` re-runs):
@@ -17,14 +17,15 @@ Run `start` (or `config`) strictly in a **user turn** inside a dedicated review 
 
    ## Configuration
    - github_login: `<login>`
-   - targets: `pr, issue`
-   - pr_scopes: `user:<login>`, `author:<login> -user:<login>`
-   - issue_scopes: `user:<login>`
-   - pr_authors: `all`
-   - skip_orgs: `none`
-   - skip_repos: `none`
-   - skip_authors: `none`
-   - active_window_days: `7`
+   - targets: `<selected targets>`
+   - pr_scopes: `<confirmed PR filters or none>`
+   - issue_scopes: `<confirmed Issue filters or none>`
+   - pr_authors: `<confirmed author filter or all>`
+   - skip_orgs: `<excluded organizations or none>`
+   - skip_repos: `<excluded repos or none>`
+   - skip_authors: `<excluded authors or none>`
+   - active_window_days: `<selected window>`
+   - clock_cadence: `<selected cadence>`
    - external_pr_quiet_minutes: `8`
    - lease_timeout_minutes: `30`
    - relay_to_worker_sessions: `true`

@@ -52,6 +52,19 @@ FORBIDDEN_DANGLING_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("pstack-models sheet", re.compile(r"\bpstack-models\b")),
 )
 
+# Check distributable instructions, including examples and fenced templates.
+# The update workflow needs the upstream slug for source resolution.
+PROJECT_SOURCE = "klarkxy/gemini-pstack"
+NONPORTABLE_EXAMPLES = (
+    ("project-specific reviewer", re.compile(r"\b(?:margo|ds[-_ ]?bot)\b", re.I)),
+    ("maintainer account", re.compile(r"\bklarkxy\b", re.I)),
+    ("personal delegation shortcut", re.compile(r"交给你了|盯到底|全程跟进|过审自动合入")),
+    ("concrete GitHub ticket", re.compile(
+        r"github\.com/[\w.-]+/[\w.-]+/(?:pull|issues)/[0-9]+\b", re.I
+    )),
+)
+
+
 EXPECTED_PRINCIPLES: tuple[str, ...] = (
     "Laziness Protocol",
     "Foundational Thinking",
@@ -458,6 +471,16 @@ def validate_skill_dir(skill_dir: Path) -> list[str]:
         # Run forbidden dangling patterns on all files (exempting only the verified upstream URL in NOTICE.md)
         for line_no, line in enumerate(lines, start=1):
             check_line = line.replace(NOTICE_ALLOWED_DESLOP_URL, "") if rel == "references/NOTICE.md" else line
+            portable_line = line
+            if rel == "references/workflows/update.md" and "Canonical upstream" in line:
+                portable_line = line.replace(f"`{PROJECT_SOURCE}`", "", 1)
+            if rel == "references/NOTICE.md" and line_no == len(lines) and re.fullmatch(
+                r"Installed baseline: owner `[A-Za-z0-9_.-]+` repo `[A-Za-z0-9_.-]+` commit `[0-9a-f]{40}`", line
+            ):
+                portable_line = ""
+            for label, pattern in NONPORTABLE_EXAMPLES:
+                if pattern.search(portable_line):
+                    errors.append(f"{rel}:{line_no}: nonportable {label} in shared skill")
             for label, pattern in FORBIDDEN_DANGLING_PATTERNS:
                 if pattern.search(check_line):
                     errors.append(f"{rel}:{line_no}: forbidden {label} reference")

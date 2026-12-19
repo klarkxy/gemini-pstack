@@ -45,7 +45,7 @@ After several consecutive reverts or a plateau, pivot hypothesis category, combi
 ## Step 7: Stop Cleanly and Open the PR
 
 1. Stop when the frozen Step 1 stop predicate is met, or when remaining hypotheses are marginal relative to their cost and complexity. Never relax the stop predicate to declare victory: if stopping early on marginal returns before the Step 1 predicate is satisfied, explicitly report that the stop predicate was not met (with the remaining gap) and confirm with the user before opening a PR if their hard target remains unmet; surface genuine blockers instead of spinning.
-2. Hand off to `references/playbooks/opening-a-pr.md` with the accepted commits stacked cleanly on the campaign's existing isolated feature branch (running `opening-a-pr.md`'s Pre-PR Diff Audit and PR creation directly on that branch without calling `create_branch` or re-pushing commits when the branch `head` already matches the last accepted win). Follow `opening-a-pr.md`'s draft policy (`draft: true` by default; `draft: false` only when the user explicitly requests a ready-for-review PR or asks to trigger an automated PR reviewer such as Margo on creation).
+2. Hand off to `references/playbooks/opening-a-pr.md` with the accepted commits stacked cleanly on the campaign's existing isolated feature branch (running `opening-a-pr.md`'s Pre-PR Diff Audit and PR creation directly on that branch without calling `create_branch` or re-pushing commits when the branch `head` already matches the last accepted win). Follow `opening-a-pr.md`'s draft policy (`draft: true` by default; `draft: false` only when the user explicitly requests a ready-for-review PR or asks to trigger an automated PR reviewer on creation).
 
 ## Delivery & Reply Contract
 

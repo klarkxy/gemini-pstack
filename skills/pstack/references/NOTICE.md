@@ -12,7 +12,7 @@ Deviations from upstream Cursor `pstack` that are deliberate architectural choic
 
 - **Single multi-file skill**: bundled as one `skills/pstack/` directory with on-demand `references/` instead of 60 separate top-level skills (prevents catalog bloat).
 - **3-lens interrogation**: replaces cross-vendor model arenas with three orthogonal attack-surface lenses (`references/workflows/interrogate.md`) because Gemini App subagents share one model pool.
-- **Draft-safe PR defaults**: defaults cloud-authored PRs to `draft: true` and forbids silent auto-merge unless explicitly authorized in the current turn or by a repo rule (`references/playbooks/opening-a-pr.md`, `references/playbooks/babysit.md`).
+- **Draft-safe PR defaults**: defaults cloud-authored PRs to `draft: true` and forbids silent auto-merge unless explicitly authorized in the current turn or under an explicitly accepted, scoped merge policy (`references/playbooks/opening-a-pr.md`, `references/playbooks/babysit.md`).
 - **Stateless GitHub MCP + cloud sandbox**: replaces local `git worktree` fan-out and IDE transcript paths with GitHub MCP branches, `/tmp/pstack-verify/` L2 slices, and `artifacts/planner/task.md` (`references/gemini-tools.md`).
 
 ## Community Credits
