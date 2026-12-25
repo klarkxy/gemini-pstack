@@ -72,7 +72,7 @@
 
 </details>
 
-升级后在原巡检对话运行 `@pstack review-loop status`（只读），核对范围和定时器。需要立即处理时用 `review-loop run`，它会迁移旧看板并可能发布真实评审。请勿为同一范围再开巡检。写入结果不确定时先核对 GitHub 回执，修复权限后可用 `review-loop run retry owner/repo#123` 单独恢复。
+升级后在原巡检对话运行 `@pstack review-loop status`（只读），核对范围和定时器。需要立即处理时用 `review-loop run`，它会将旧 `task.md` 看板一次性迁移至持久化 `review-loop.json` 并可能发布真实评审；若遇到控制状态缺失或损坏（`blocked (state-error)`），请在同一巡检对话的用户回合运行 `@pstack review-loop config` 重建控制文件并保留既有账本与定时器。请勿为同一范围再开巡检。写入结果不确定时先核对 GitHub 回执，控制文件正常而单项阻塞时可用 `review-loop run retry owner/repo#123` 单独恢复。
 
 <details>
 <summary><strong>展开查看 Gemini App 适配架构、39 文件目录结构与本地校验</strong></summary>

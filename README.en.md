@@ -72,7 +72,7 @@ Intent routing handles day-to-day development automatically; expand the panels b
 
 </details>
 
-After updating, use `@pstack review-loop status` in the existing patrol thread to inspect scopes and clocks read-only. `review-loop run` migrates the board and can publish real reviews. Keep one patrol per scope. Check GitHub receipts after uncertain writes. After fixing permissions use `review-loop run retry owner/repo#123` to resume a blocked item.
+After updating, use `@pstack review-loop status` in the existing patrol thread to inspect scopes and clocks read-only. `review-loop run` migrates legacy `task.md` state into durable `review-loop.json` and can publish real reviews; if control state reports `blocked (state-error)`, run `@pstack review-loop config` in a user turn inside that same patrol thread to rebuild `review-loop.json` while preserving existing ledgers and clocks. Keep one patrol per scope. Check GitHub receipts after uncertain writes. When control state is healthy, after fixing permissions use `review-loop run retry owner/repo#123` to resume a single blocked item.
 
 <details>
 <summary><strong>Expand Gemini App adaptation architecture, 39-file layout & local validation</strong></summary>
